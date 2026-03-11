@@ -11,7 +11,7 @@ $result = $conn->query($sql);
 
 <h2>Products</h2>
 
-<a href="add_product.php">Add Product</a>
+<a href="add_product">Add Product</a>
 <br><br>
 
 <table border="1">

@@ -10,7 +10,7 @@ if(isset($_POST['password'])){
 
     if($result->num_rows > 0){
         $_SESSION['admin'] = true;
-        header("Location: dashboard.php");
+        header("Location: dashboard");
     } else {
         echo "Wrong Password";
     }

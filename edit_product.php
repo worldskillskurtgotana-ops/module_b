@@ -15,7 +15,7 @@ if(isset($_POST['update'])){
 
     $conn->query($sql);
 
-    header("Location: products.php");
+    header("Location: products");
 }
 
 $product = $conn->query("SELECT * FROM product WHERE product_id='$id'");

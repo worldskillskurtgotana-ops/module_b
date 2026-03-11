@@ -3,10 +3,26 @@ include "db.php";
 
 header("Content-Type: application/json");
 
+$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+$limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 5;
+
+if($page < 1) $page = 1;
+if($limit < 1) $limit = 5;
+
+$offset = ($page - 1) * $limit;
+
+/* count products */
+$count = $conn->query("SELECT COUNT(*) as total FROM product");
+$total_records = $count->fetch_assoc()['total'];
+
+$total_pages = ceil($total_records / $limit);
+
+/* fetch paginated products */
 $sql = "SELECT product.product_id, company.company_name,
         product.gtin_no, product.product_name, product.product_desc
         FROM product
-        LEFT JOIN company ON product.company_id = company.company_id";
+        LEFT JOIN company ON product.company_id = company.company_id
+        LIMIT $limit OFFSET $offset";
 
 $result = $conn->query($sql);
 
@@ -16,18 +32,28 @@ while($row = $result->fetch_assoc()){
     $data[] = $row;
 }
 
-if(!empty($_SERVER['QUERY_STRING'])){
-    $gtin = $_SERVER['QUERY_STRING'];
+/* build URLs */
+$base = "http://localhost/module_b/products.json";
 
-    foreach($data as $product){
-        if($product['gtin_no'] == $gtin){
-            echo json_encode($product);
-            exit;
-        }
-    }
+$next = null;
+$previous = null;
 
-    echo json_encode(["message"=>"Product not found"]);
-}else{
-    echo json_encode($data);
+if($page < $total_pages){
+    $next = $base . "?page=" . ($page+1) . "&limit=" . $limit;
 }
-?>
+
+if($page > 1){
+    $previous = $base . "?page=" . ($page-1) . "&limit=" . $limit;
+}
+
+$response = [
+    "page" => $page,
+    "limit" => $limit,
+    "total_records" => $total_records,
+    "total_pages" => $total_pages,
+    "next" => $next,
+    "previous" => $previous,
+    "data" => $data
+];
+
+echo json_encode($response, JSON_PRETTY_PRINT);

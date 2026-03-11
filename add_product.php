@@ -13,7 +13,7 @@ if(isset($_POST['submit'])){
 
     $conn->query($sql);
 
-    header("Location: products.php");
+    header("Location: products");
 }
 
 $companies = $conn->query("SELECT * FROM company");
